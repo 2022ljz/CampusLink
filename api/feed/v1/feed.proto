@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package campuslink.feed.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "campuslink/api/feed/v1;feedv1";
+
+service Feed {
+  rpc GetFeed(GetFeedRequest) returns (GetFeedReply) {
+    option (google.api.http) = {
+      get: "/v1/feed"
+    };
+  }
+  rpc ReportFeedBehavior(ReportFeedBehaviorRequest) returns (ReportFeedBehaviorReply) {
+    option (google.api.http) = {
+      post: "/v1/feed/behaviors"
+      body: "*"
+    };
+  }
+  rpc RefreshUserInterest(RefreshUserInterestRequest) returns (RefreshUserInterestReply) {
+    option (google.api.http) = {
+      post: "/v1/feed/users/{user_id}/interest:refresh"
+      body: "*"
+    };
+  }
+  rpc GetHotItems(GetHotItemsRequest) returns (GetHotItemsReply) {
+    option (google.api.http) = {
+      get: "/v1/feed/hot-items"
+    };
+  }
+}
+
+message GetFeedRequest {
+  int64 user_id = 1;
+  string campus_id = 2;
+  int32 page_size = 3;
+  string cursor = 4;
+}
+
+message FeedItem {
+  int64 feed_item_id = 1;
+  string content_type = 2;
+  int64 biz_id = 3;
+  string title = 4;
+  string summary = 5;
+  string category_id = 6;
+  int64 seller_id = 7;
+  int64 price_cent = 8;
+  double rank_score = 9;
+  int64 created_at = 10;
+}
+
+message GetFeedReply {
+  repeated FeedItem items = 1;
+  string next_cursor = 2;
+}
+
+message ReportFeedBehaviorRequest {
+  string event_id = 1;
+  int64 user_id = 2;
+  int64 feed_item_id = 3;
+  int64 item_id = 4;
+  string event_type = 5;
+}
+
+message ReportFeedBehaviorReply {
+  bool accepted = 1;
+}
+
+message RefreshUserInterestRequest {
+  int64 user_id = 1;
+}
+
+message RefreshUserInterestReply {
+  int64 user_id = 1;
+  map<string, double> category_scores = 2;
+}
+
+message GetHotItemsRequest {
+  string campus_id = 1;
+  int32 limit = 2;
+}
+
+message HotItem {
+  int64 item_id = 1;
+  double hot_score = 2;
+}
+
+message GetHotItemsReply {
+  repeated HotItem items = 1;
+}

@@ -1,0 +1,35 @@
+server:
+  http:
+    addr: ":8080"
+    timeout: "3s"
+  grpc:
+    addr: ":9000"
+    timeout: "3s"
+data:
+  mode: "memory" # memory | mysql | infra
+  mysql: "campuslink:campuslink@tcp(127.0.0.1:3306)/campuslink?parseTime=true"
+  redis: "127.0.0.1:6379"
+  kafka_enabled: false
+  kafka_consumer_enabled: false
+  outbox_worker_enabled: true
+  elasticsearch_enabled: true
+  kafka:
+    - "127.0.0.1:9092"
+  elasticsearch:
+    - "http://127.0.0.1:9200"
+auth:
+  jwt_secret: "dev-secret-change-me"
+  required: false
+  access_token_ttl: "2h"
+  refresh_token_ttl: "168h"
+  admin_emails: "" # env CAMPUSLINK_ADMIN_EMAILS, comma separated
+  admin_user_ids: "" # env CAMPUSLINK_ADMIN_USER_IDS, comma separated
+app:
+  run_mode: "monolith" # monolith | micro
+  env: "dev"
+  registry_enabled: false
+  consul_addr: "127.0.0.1:8500"
+  account_endpoint: "discovery:///campuslink.account"
+  market_endpoint: "discovery:///campuslink.market"
+  feed_endpoint: "discovery:///campuslink.feed"
+  trade_endpoint: "discovery:///campuslink.trade"

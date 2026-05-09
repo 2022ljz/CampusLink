@@ -1,0 +1,69 @@
+services:
+  consul:
+    image: consul:1.15
+    container_name: campuslink-consul
+    command: agent -dev -client=0.0.0.0
+    ports:
+      - "${CAMPUSLINK_CONSUL_PORT:-18500}:8500"
+    networks:
+      - campuslink
+
+  mysql:
+    image: mysql:8.4
+    container_name: campuslink-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: campuslink
+      MYSQL_USER: campuslink
+      MYSQL_PASSWORD: campuslink
+    ports:
+      - "${CAMPUSLINK_MYSQL_PORT:-13306}:3306"
+    volumes:
+      - ../mysql/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    networks:
+      - campuslink
+
+  redis:
+    image: redis:7.4
+    container_name: campuslink-redis
+    ports:
+      - "${CAMPUSLINK_REDIS_PORT:-16379}:6379"
+    networks:
+      - campuslink
+
+  kafka:
+    image: apache/kafka:3.8.0
+    container_name: campuslink-kafka
+    ports:
+      - "${CAMPUSLINK_KAFKA_PORT:-19092}:19092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,HOST://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://127.0.0.1:${CAMPUSLINK_KAFKA_PORT:-19092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - campuslink
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: campuslink-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "${CAMPUSLINK_ES_PORT:-19200}:9200"
+    networks:
+      - campuslink
+
+networks:
+  campuslink:
+    driver: bridge

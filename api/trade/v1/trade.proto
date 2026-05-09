@@ -1,0 +1,215 @@
+syntax = "proto3";
+
+package campuslink.trade.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "campuslink/api/trade/v1;tradev1";
+
+service Trade {
+  rpc CreateOffer(CreateOfferRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/offers"
+      body: "*"
+    };
+  }
+  rpc CounterOffer(CounterOfferRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/{trade_id}/offers:counter"
+      body: "*"
+    };
+  }
+  rpc AcceptOffer(AcceptOfferRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/{trade_id}:accept-offer"
+      body: "*"
+    };
+  }
+  rpc RejectOffer(RejectOfferRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/{trade_id}:reject-offer"
+      body: "*"
+    };
+  }
+  rpc CreateAppointment(CreateAppointmentRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/{trade_id}/appointments"
+      body: "*"
+    };
+  }
+  rpc ConfirmAppointment(ConfirmAppointmentRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/{trade_id}/appointments:confirm"
+      body: "*"
+    };
+  }
+  rpc CompleteTrade(CompleteTradeRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/{trade_id}:complete"
+      body: "*"
+    };
+  }
+  rpc CancelTrade(CancelTradeRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/{trade_id}:cancel"
+      body: "*"
+    };
+  }
+  rpc ReportNoShow(ReportNoShowRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/trades/{trade_id}:report-no-show"
+      body: "*"
+    };
+  }
+  rpc GetTrade(GetTradeRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      get: "/v1/trades/{trade_id}"
+    };
+  }
+  rpc AdminGetTrade(GetTradeRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      get: "/v1/admin/trades/{trade_id}"
+    };
+  }
+  rpc AdminListTradeLogs(AdminListTradeLogsRequest) returns (AdminListTradeLogsReply) {
+    option (google.api.http) = {
+      get: "/v1/admin/trades/{trade_id}/logs"
+    };
+  }
+  rpc AdminCloseTrade(AdminCloseTradeRequest) returns (TradeReply) {
+    option (google.api.http) = {
+      post: "/v1/admin/trades/{trade_id}:close"
+      body: "*"
+    };
+  }
+}
+
+enum TradeStatus {
+  TRADE_STATUS_UNSPECIFIED = 0;
+  TRADE_STATUS_BARGAINING = 1;
+  TRADE_STATUS_WAITING_APPOINTMENT = 2;
+  TRADE_STATUS_WAITING_CONFIRM = 3;
+  TRADE_STATUS_WAITING_MEET = 4;
+  TRADE_STATUS_COMPLETED = 5;
+  TRADE_STATUS_CANCELLED = 6;
+  TRADE_STATUS_BUYER_NO_SHOW = 7;
+  TRADE_STATUS_SELLER_NO_SHOW = 8;
+  TRADE_STATUS_CLOSED = 9;
+}
+
+message CreateOfferRequest {
+  string request_id = 1;
+  int64 item_id = 2;
+  int64 buyer_id = 3;
+  int64 seller_id = 4;
+  int64 offer_price_cent = 5;
+}
+
+message CounterOfferRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 operator_id = 3;
+  int64 offer_price_cent = 4;
+}
+
+message AcceptOfferRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 seller_id = 3;
+}
+
+message RejectOfferRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 seller_id = 3;
+}
+
+message CreateAppointmentRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 operator_id = 3;
+  string location = 4;
+  int64 meet_at = 5;
+}
+
+message ConfirmAppointmentRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 operator_id = 3;
+}
+
+message CompleteTradeRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 operator_id = 3;
+}
+
+message CancelTradeRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 operator_id = 3;
+  string reason = 4;
+}
+
+message ReportNoShowRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 reporter_id = 3;
+  string target_role = 4;
+}
+
+message GetTradeRequest {
+  int64 trade_id = 1;
+}
+
+message AdminListTradeLogsRequest {
+  int64 trade_id = 1;
+}
+
+message AdminTradeStatusLog {
+  int64 log_id = 1;
+  int64 trade_id = 2;
+  string from_status = 3;
+  string to_status = 4;
+  int64 operator_id = 5;
+  int64 created_at = 6;
+}
+
+message AdminListTradeLogsReply {
+  repeated AdminTradeStatusLog logs = 1;
+}
+
+message AdminCloseTradeRequest {
+  string request_id = 1;
+  int64 trade_id = 2;
+  int64 admin_id = 3;
+  string reason = 4;
+}
+
+message OfferRecord {
+  int64 offer_id = 1;
+  int64 operator_id = 2;
+  int64 price_cent = 3;
+  int64 created_at = 4;
+}
+
+message Appointment {
+  string location = 1;
+  int64 meet_at = 2;
+  bool buyer_confirmed = 3;
+  bool seller_confirmed = 4;
+}
+
+message TradeReply {
+  int64 trade_id = 1;
+  int64 item_id = 2;
+  int64 buyer_id = 3;
+  int64 seller_id = 4;
+  TradeStatus status = 5;
+  int64 accepted_price_cent = 6;
+  int64 version = 7;
+  repeated OfferRecord offers = 8;
+  Appointment appointment = 9;
+  int64 created_at = 10;
+  int64 updated_at = 11;
+}

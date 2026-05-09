@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package campuslink.account.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "campuslink/api/account/v1;accountv1";
+
+service Account {
+  rpc Register(RegisterRequest) returns (AuthReply) {
+    option (google.api.http) = {
+      post: "/v1/accounts/register"
+      body: "*"
+    };
+  }
+  rpc Login(LoginRequest) returns (AuthReply) {
+    option (google.api.http) = {
+      post: "/v1/accounts/login"
+      body: "*"
+    };
+  }
+  rpc GetProfile(GetProfileRequest) returns (ProfileReply) {
+    option (google.api.http) = {
+      get: "/v1/accounts/{user_id}/profile"
+    };
+  }
+  rpc UpdateProfile(UpdateProfileRequest) returns (ProfileReply) {
+    option (google.api.http) = {
+      put: "/v1/accounts/{user_id}/profile"
+      body: "*"
+    };
+  }
+  rpc GetCreditScore(GetCreditScoreRequest) returns (CreditScoreReply) {
+    option (google.api.http) = {
+      get: "/v1/accounts/{user_id}/credit"
+    };
+  }
+  rpc AdjustCreditScore(AdjustCreditScoreRequest) returns (CreditScoreReply) {
+    option (google.api.http) = {
+      post: "/v1/accounts/{user_id}/credit:adjust"
+      body: "*"
+    };
+  }
+  rpc GetUserRiskStatus(GetUserRiskStatusRequest) returns (RiskStatusReply) {
+    option (google.api.http) = {
+      get: "/v1/accounts/{user_id}/risk"
+    };
+  }
+  rpc AdminGetUserRiskStatus(GetUserRiskStatusRequest) returns (RiskStatusReply) {
+    option (google.api.http) = {
+      get: "/v1/admin/users/{user_id}/risk"
+    };
+  }
+  rpc AdminRestrictUser(AdminUserRiskRequest) returns (RiskStatusReply) {
+    option (google.api.http) = {
+      post: "/v1/admin/users/{user_id}:restrict"
+      body: "*"
+    };
+  }
+  rpc AdminRestoreUser(AdminUserRiskRequest) returns (RiskStatusReply) {
+    option (google.api.http) = {
+      post: "/v1/admin/users/{user_id}:restore"
+      body: "*"
+    };
+  }
+  rpc AdminAdjustCreditScore(AdminAdjustCreditScoreRequest) returns (CreditScoreReply) {
+    option (google.api.http) = {
+      post: "/v1/admin/credits:adjust"
+      body: "*"
+    };
+  }
+}
+
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+  string nickname = 3;
+  string campus_id = 4;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message AuthReply {
+  int64 user_id = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+  int64 expires_in = 4;
+}
+
+message GetProfileRequest {
+  int64 user_id = 1;
+}
+
+message UpdateProfileRequest {
+  int64 user_id = 1;
+  string nickname = 2;
+  string avatar_url = 3;
+  string bio = 4;
+  repeated string interest_categories = 5;
+}
+
+message ProfileReply {
+  int64 user_id = 1;
+  string email = 2;
+  string nickname = 3;
+  string campus_id = 4;
+  string avatar_url = 5;
+  string bio = 6;
+  repeated string interest_categories = 7;
+  int64 created_at = 8;
+}
+
+message GetCreditScoreRequest {
+  int64 user_id = 1;
+}
+
+message AdjustCreditScoreRequest {
+  int64 user_id = 1;
+  int32 delta = 2;
+  string reason = 3;
+  string event_id = 4;
+}
+
+message CreditScoreReply {
+  int64 user_id = 1;
+  int32 score = 2;
+}
+
+message GetUserRiskStatusRequest {
+  int64 user_id = 1;
+}
+
+message RiskStatusReply {
+  int64 user_id = 1;
+  string status = 2;
+  repeated string reasons = 3;
+}
+
+message AdminUserRiskRequest {
+  int64 user_id = 1;
+  int64 admin_id = 2;
+  string reason = 3;
+  string event_id = 4;
+}
+
+message AdminAdjustCreditScoreRequest {
+  int64 user_id = 1;
+  int64 admin_id = 2;
+  int32 delta = 3;
+  string reason = 4;
+  string event_id = 5;
+}

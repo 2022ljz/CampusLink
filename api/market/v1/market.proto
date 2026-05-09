@@ -1,0 +1,270 @@
+syntax = "proto3";
+
+package campuslink.market.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "campuslink/api/market/v1;marketv1";
+
+service Market {
+  rpc CreateItem(CreateItemRequest) returns (ItemReply) {
+    option (google.api.http) = {
+      post: "/v1/items"
+      body: "*"
+    };
+  }
+  rpc UpdateItem(UpdateItemRequest) returns (ItemReply) {
+    option (google.api.http) = {
+      put: "/v1/items/{item_id}"
+      body: "*"
+    };
+  }
+  rpc GetItem(GetItemRequest) returns (ItemReply) {
+    option (google.api.http) = {
+      get: "/v1/items/{item_id}"
+    };
+  }
+  rpc ListItems(ListItemsRequest) returns (ListItemsReply) {
+    option (google.api.http) = {
+      get: "/v1/items"
+    };
+  }
+  rpc OffShelfItem(OffShelfItemRequest) returns (ItemReply) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}:off-shelf"
+      body: "*"
+    };
+  }
+  rpc CreatePurchaseRequest(CreatePurchaseRequestRequest) returns (PurchaseRequestReply) {
+    option (google.api.http) = {
+      post: "/v1/purchase-requests"
+      body: "*"
+    };
+  }
+  rpc SearchItems(SearchItemsRequest) returns (ListItemsReply) {
+    option (google.api.http) = {
+      get: "/v1/items:search"
+    };
+  }
+  rpc MatchPurchaseRequest(MatchPurchaseRequestRequest) returns (ListItemsReply) {
+    option (google.api.http) = {
+      get: "/v1/purchase-requests/{request_id}:match"
+    };
+  }
+  rpc CreateReport(CreateReportRequest) returns (AdminReportReply) {
+    option (google.api.http) = {
+      post: "/v1/reports"
+      body: "*"
+    };
+  }
+  rpc AdminListItems(AdminListItemsRequest) returns (ListItemsReply) {
+    option (google.api.http) = {
+      get: "/v1/admin/items"
+    };
+  }
+  rpc AdminGetItem(GetItemRequest) returns (ItemReply) {
+    option (google.api.http) = {
+      get: "/v1/admin/items/{item_id}"
+    };
+  }
+  rpc AdminForceOffShelf(AdminForceOffShelfRequest) returns (ItemReply) {
+    option (google.api.http) = {
+      post: "/v1/admin/items/{item_id}:force-off-shelf"
+      body: "*"
+    };
+  }
+  rpc AdminListItemLogs(AdminListItemLogsRequest) returns (AdminListItemLogsReply) {
+    option (google.api.http) = {
+      get: "/v1/admin/items/{item_id}/logs"
+    };
+  }
+  rpc AdminListReports(AdminListReportsRequest) returns (AdminListReportsReply) {
+    option (google.api.http) = {
+      get: "/v1/admin/reports"
+    };
+  }
+  rpc AdminHandleReport(AdminHandleReportRequest) returns (AdminReportReply) {
+    option (google.api.http) = {
+      post: "/v1/admin/reports/{report_id}:handle"
+      body: "*"
+    };
+  }
+}
+
+enum ItemStatus {
+  ITEM_STATUS_UNSPECIFIED = 0;
+  ITEM_STATUS_DRAFT = 1;
+  ITEM_STATUS_ONLINE = 2;
+  ITEM_STATUS_RESERVED = 3;
+  ITEM_STATUS_SOLD = 4;
+  ITEM_STATUS_OFF_SHELF = 5;
+}
+
+message CreateItemRequest {
+  int64 seller_id = 1;
+  string campus_id = 2;
+  string category_id = 3;
+  string title = 4;
+  string description = 5;
+  int64 price_cent = 6;
+  repeated string image_urls = 7;
+  repeated string tags = 8;
+}
+
+message UpdateItemRequest {
+  int64 item_id = 1;
+  int64 seller_id = 2;
+  string title = 3;
+  string description = 4;
+  int64 price_cent = 5;
+  repeated string image_urls = 6;
+  repeated string tags = 7;
+  int64 version = 8;
+}
+
+message GetItemRequest {
+  int64 item_id = 1;
+}
+
+message ListItemsRequest {
+  string campus_id = 1;
+  string category_id = 2;
+  ItemStatus status = 3;
+  int32 page_size = 4;
+  string cursor = 5;
+}
+
+message OffShelfItemRequest {
+  int64 item_id = 1;
+  int64 seller_id = 2;
+  int64 version = 3;
+}
+
+message CreatePurchaseRequestRequest {
+  int64 buyer_id = 1;
+  string campus_id = 2;
+  string category_id = 3;
+  string title = 4;
+  string description = 5;
+  int64 expected_price_cent = 6;
+  repeated string tags = 7;
+}
+
+message SearchItemsRequest {
+  string keyword = 1;
+  string campus_id = 2;
+  string category_id = 3;
+  int64 min_price_cent = 4;
+  int64 max_price_cent = 5;
+  int32 page_size = 6;
+  string cursor = 7;
+}
+
+message MatchPurchaseRequestRequest {
+  int64 request_id = 1;
+  int32 page_size = 2;
+}
+
+message CreateReportRequest {
+  string request_id = 1;
+  int64 reporter_id = 2;
+  string target_type = 3;
+  int64 target_id = 4;
+  string reason = 5;
+}
+
+message ItemReply {
+  int64 item_id = 1;
+  int64 seller_id = 2;
+  string campus_id = 3;
+  string category_id = 4;
+  string title = 5;
+  string description = 6;
+  int64 price_cent = 7;
+  ItemStatus status = 8;
+  repeated string image_urls = 9;
+  repeated string tags = 10;
+  int64 version = 11;
+  int64 created_at = 12;
+  int64 updated_at = 13;
+}
+
+message ListItemsReply {
+  repeated ItemReply items = 1;
+  string next_cursor = 2;
+}
+
+message AdminListItemsRequest {
+  string campus_id = 1;
+  string category_id = 2;
+  ItemStatus status = 3;
+  int32 page_size = 4;
+  string cursor = 5;
+}
+
+message AdminForceOffShelfRequest {
+  int64 item_id = 1;
+  int64 admin_id = 2;
+  string reason = 3;
+}
+
+message AdminListItemLogsRequest {
+  int64 item_id = 1;
+}
+
+message AdminItemStatusLog {
+  int64 log_id = 1;
+  int64 item_id = 2;
+  string from_status = 3;
+  string to_status = 4;
+  int64 operator_id = 5;
+  int64 created_at = 6;
+}
+
+message AdminListItemLogsReply {
+  repeated AdminItemStatusLog logs = 1;
+}
+
+message AdminListReportsRequest {
+  string status = 1;
+  int32 page_size = 2;
+  string cursor = 3;
+}
+
+message AdminHandleReportRequest {
+  int64 report_id = 1;
+  int64 admin_id = 2;
+  string status = 3;
+  string note = 4;
+  bool force_off_shelf_item = 5;
+}
+
+message AdminReportReply {
+  int64 report_id = 1;
+  int64 reporter_id = 2;
+  string target_type = 3;
+  int64 target_id = 4;
+  string reason = 5;
+  string status = 6;
+  int64 handler_id = 7;
+  string handle_note = 8;
+  int64 created_at = 9;
+  int64 handled_at = 10;
+}
+
+message AdminListReportsReply {
+  repeated AdminReportReply reports = 1;
+  string next_cursor = 2;
+}
+
+message PurchaseRequestReply {
+  int64 request_id = 1;
+  int64 buyer_id = 2;
+  string campus_id = 3;
+  string category_id = 4;
+  string title = 5;
+  string description = 6;
+  int64 expected_price_cent = 7;
+  repeated string tags = 8;
+  int64 created_at = 9;
+}

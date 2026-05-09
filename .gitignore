@@ -1,0 +1,52 @@
+# Local build and test output
+.gocache/
+bin/
+dist/
+build/
+coverage.out
+coverage.html
+*.test
+*.prof
+*.pprof
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+*.crt
+
+# Runtime logs and temp files
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Generated local documentation and phase notes
+docs/
+final_docs/
+stage_docs/
+PHASE*_INTRO.md
+PHASE*_FINAL_INTRO.md
+PHASE*_ADMIN_CLOSING_INTRO.md
+AI_CONTEXT_CampusLink.md
+CampusLink PHASE*.md
+
+# Docker local state, if any is created beside compose files
+*.pid
+*.seed
